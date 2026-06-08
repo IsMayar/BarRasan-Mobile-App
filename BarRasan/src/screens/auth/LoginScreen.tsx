@@ -1,13 +1,18 @@
 import React, { useState } from "react";
-import { View, Pressable, KeyboardAvoidingView, Platform } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
+
 import type { AuthStackParamList } from "../../navigation/types";
 import { Screen } from "../../shared/ui/layout/Screen";
 import { AppHeader } from "../../shared/ui/components/AppHeader";
-import { AppText } from "../../shared/ui/components/AppText";
-import { TextField } from "../../shared/ui/components/TextField";
-import { HeroButton } from "../../shared/ui/components/HeroButton";
+import { Banner } from "../../shared/ui/components/Banner";
+import { Button } from "../../shared/ui/components/Button";
+import { Card } from "../../shared/ui/components/Card";
+import { Divider } from "../../shared/ui/components/Divider";
+import { Text } from "../../shared/ui/components/Text";
+import { TextInput } from "../../shared/ui/components/TextInput";
+import { tokens } from "../../theme/tokens";
 
 export function LoginScreen({
   navigation,
@@ -15,121 +20,201 @@ export function LoginScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
+  const primaryColor = tokens.colors.primary.DEFAULT;
+  const textColor = tokens.colors.neutral.text;
+  const mutedColor = tokens.colors.neutral.muted;
+  const borderColor = tokens.colors.neutral.border;
+
   return (
     <Screen>
       <AppHeader
         title="Welcome back"
-        subtitle="Sign in to your KarwanHub workspace."
+        subtitle="Sign in to continue to BarRasan."
+        divider={false}
+        showBackButton
+        onBack={() => navigation.goBack()}
       />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         className="flex-1"
       >
-        <View className="mt-2 flex-1 gap-5">
-          <View className="rounded-[24px] bg-white p-5 shadow-sm shadow-slate-200/50">
-            <View className="gap-4">
-              <TextField
-                label="Phone or email"
-                placeholder="0700 000 000"
-                keyboardType="phone-pad"
-                autoCapitalize="none"
-              />
-              <TextField
-                label="Password"
-                placeholder="••••••••"
-                secureTextEntry={!showPassword}
-              />
+        <View className="mt-2">
+          <Banner
+            variant="info"
+            text="Demo mode is enabled. You can continue without real backend authentication."
+          />
+        </View>
 
-              <View className="flex-row items-center justify-between">
-                <Pressable
-                  onPress={() => setRememberMe(!rememberMe)}
-                  className="flex-row items-center gap-2"
-                >
-                  <View
-                    className={`h-5 w-5 items-center justify-center rounded-md border-2 ${
-                      rememberMe
-                        ? "border-cyan-600 bg-cyan-600"
-                        : "border-slate-300 bg-white"
-                    }`}
-                  >
-                    {rememberMe && (
-                      <Ionicons name="checkmark" size={14} color="#FFFFFF" />
-                    )}
-                  </View>
-                  <AppText variant="caption" className="text-slate-600">
-                    Remember me
-                  </AppText>
-                </Pressable>
-                <Pressable>
-                  <AppText
-                    variant="caption"
-                    className="font-semibold text-cyan-700"
-                  >
-                    Forgot password?
-                  </AppText>
-                </Pressable>
-              </View>
-
-              <View className="pt-1">
-                <HeroButton
-                  title="Continue"
-                  full
-                  onPress={() => navigation.navigate("RoleSelection")}
+        <Card
+          variant="elevated"
+          className="mt-5"
+          header={
+            <View className="flex-row items-center">
+              <View
+                className="mr-3 h-12 w-12 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: tokens.colors.primary.light }}
+              >
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={22}
+                  color={primaryColor}
                 />
               </View>
+
+              <View className="flex-1">
+                <Text variant="title" className="text-text">
+                  Secure access
+                </Text>
+                <Text
+                  variant="caption"
+                  color="muted"
+                  className="mt-1 leading-5"
+                >
+                  Use demo credentials or continue to preview all role-based
+                  workflows.
+                </Text>
+              </View>
+            </View>
+          }
+        >
+          <View>
+            <TextInput
+              label="Phone or email"
+              placeholder="0700 000 000"
+              keyboardType="phone-pad"
+              autoCapitalize="none"
+              leftIcon={<Ionicons name="person-outline" />}
+              helperText="Use any phone number for demo preview."
+            />
+
+            <View className="mt-4">
+              <TextInput
+                label="Password"
+                placeholder="Enter password"
+                secureTextEntry={!showPassword}
+                leftIcon={<Ionicons name="key-outline" />}
+                rightIcon={
+                  <Ionicons
+                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                  />
+                }
+                onPressRightIcon={() => setShowPassword((value) => !value)}
+                rightIconA11yLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
+                helperText="Demo password can be anything."
+              />
+            </View>
+
+            <View className="mt-4 flex-row items-center justify-between">
+              <Pressable
+                onPress={() => setRememberMe((value) => !value)}
+                className="flex-row items-center"
+              >
+                <View
+                  className="mr-2 h-5 w-5 items-center justify-center rounded-md border"
+                  style={{
+                    backgroundColor: rememberMe ? primaryColor : "#FFFFFF",
+                    borderColor: rememberMe ? primaryColor : borderColor,
+                  }}
+                >
+                  {rememberMe ? (
+                    <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                  ) : null}
+                </View>
+
+                <Text variant="caption" color="muted">
+                  Remember me
+                </Text>
+              </Pressable>
+
+              <Button
+                label="Forgot password?"
+                variant="link"
+                size="sm"
+                onPress={() => {}}
+              />
+            </View>
+
+            <View className="mt-5">
+              <Button
+                label="Continue"
+                size="lg"
+                fullWidth
+                rightIcon={
+                  <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                }
+                onPress={() => navigation.navigate("RoleSelection")}
+              />
             </View>
           </View>
+        </Card>
 
-          <View className="flex-row items-center gap-4 px-2">
-            <View className="flex-1 h-px bg-slate-200" />
-            <AppText variant="caption" className="text-slate-400">
-              or continue with
-            </AppText>
-            <View className="flex-1 h-px bg-slate-200" />
+        <Divider label="demo options" variant="muted" spacing="lg" />
+
+        <View className="flex-row">
+          <View className="mr-3 flex-1">
+            <Button
+              label="Google"
+              variant="outline"
+              fullWidth
+              leftIcon={
+                <Ionicons name="logo-google" size={18} color="#EA4335" />
+              }
+              onPress={() => navigation.navigate("RoleSelection")}
+            />
           </View>
 
-          <View className="flex-row gap-3">
-            <Pressable className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3.5 shadow-sm">
-              <Ionicons name="logo-google" size={20} color="#EA4335" />
-              <AppText variant="body" className="font-medium text-slate-700">
-                Google
-              </AppText>
-            </Pressable>
-            <Pressable className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3.5 shadow-sm">
-              <Ionicons name="call-outline" size={20} color="#0E7490" />
-              <AppText variant="body" className="font-medium text-slate-700">
-                Phone OTP
-              </AppText>
-            </Pressable>
+          <View className="flex-1">
+            <Button
+              label="Phone OTP"
+              fullWidth
+              leftIcon={
+                <Ionicons name="call-outline" size={18} color={primaryColor} />
+              }
+              onPress={() => navigation.navigate("RoleSelection")}
+            />
           </View>
+        </View>
 
-          <View className="flex-row gap-3 rounded-2xl bg-cyan-50/80 p-4">
-            <View className="mt-0.5 h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-cyan-100">
-              <Ionicons name="information-outline" size={16} color="#0E7490" />
+        <Card variant="outlined" className="mt-5" radius={20}>
+          <View className="flex-row items-start">
+            <View
+              className="mr-3 h-10 w-10 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: tokens.colors.status.neutral.light }}
+            >
+              <Ionicons
+                name="shield-checkmark-outline"
+                size={20}
+                color={mutedColor}
+              />
             </View>
+
             <View className="flex-1">
-              <AppText
-                variant="caption"
-                className="font-semibold text-cyan-900"
-              >
-                Demo Mode
-              </AppText>
-              <AppText
-                variant="caption"
-                className="mt-0.5 leading-relaxed text-cyan-800/70"
-              >
-                Backend integration with RTK Query can be added later. Tap
-                Continue to preview the full UI.
-              </AppText>
+              <Text variant="label" className="text-text">
+                Safe demo preview
+              </Text>
+              <Text variant="caption" color="muted" className="mt-1 leading-5">
+                Backend authentication, OTP, refresh tokens, and session
+                handling can be integrated later with RTK Query.
+              </Text>
             </View>
           </View>
+        </Card>
 
-          <View className="items-center gap-2 pb-2">
-            <AppText variant="caption" className="text-slate-400">
-              🇦🇫 Dari · پشتو · English
-            </AppText>
-          </View>
+        <View className="items-center py-5">
+          <Text variant="caption" color="muted">
+            🇦🇫 Dari · پشتو · English
+          </Text>
+
+          <Text
+            variant="caption"
+            className="mt-2 text-center"
+            style={{ color: textColor }}
+          >
+            BarRasan logistics workspace
+          </Text>
         </View>
       </KeyboardAvoidingView>
     </Screen>

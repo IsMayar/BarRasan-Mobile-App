@@ -1,57 +1,61 @@
 import React from "react";
-import { View, Pressable } from "react-native";
+import { View } from "react-native";
 import { CommonActions } from "@react-navigation/native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
+
 import type { AuthStackParamList } from "../../navigation/types";
 import { Screen } from "../../shared/ui/layout/Screen";
 import { AppHeader } from "../../shared/ui/components/AppHeader";
-import { AppText } from "../../shared/ui/components/AppText";
+import { Banner } from "../../shared/ui/components/Banner";
+import { Card } from "../../shared/ui/components/Card";
+import { ListItem } from "../../shared/ui/components/ListItem";
+import { Text } from "../../shared/ui/components/Text";
 import {
-  useAppState,
-  type UserRole,
   roleLabels,
+  type UserRole,
+  useAppState,
 } from "../../shared/context/AppStateContext";
 import { roleDescriptions } from "../../shared/data/mockData";
+import { tokens } from "../../theme/tokens";
 
-const roleConfig: Record<
-  UserRole,
-  {
-    icon: keyof typeof Ionicons.glyphMap;
-    color: string;
-    bg: string;
-    border: string;
-  }
-> = {
+type RoleConfig = {
+  icon: keyof typeof Ionicons.glyphMap;
+  iconColor: string;
+  iconBgClassName: string;
+  label: string;
+};
+
+const roleConfig: Record<UserRole, RoleConfig> = {
   importer: {
     icon: "business-outline",
-    color: "text-cyan-700",
-    bg: "bg-cyan-50",
-    border: "border-cyan-200",
+    iconColor: "#0E7490",
+    iconBgClassName: "bg-cyan-50",
+    label: "Trade owner",
   },
   driver: {
     icon: "car-outline",
-    color: "text-amber-700",
-    bg: "bg-amber-50",
-    border: "border-amber-200",
+    iconColor: "#D97706",
+    iconBgClassName: "bg-amber-50",
+    label: "Transport",
   },
   warehouse: {
     icon: "file-tray-stacked-outline",
-    color: "text-violet-700",
-    bg: "bg-violet-50",
-    border: "border-violet-200",
+    iconColor: "#7C3AED",
+    iconBgClassName: "bg-violet-50",
+    label: "Storage",
   },
   buyer: {
     icon: "bag-check-outline",
-    color: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
+    iconColor: "#047857",
+    iconBgClassName: "bg-emerald-50",
+    label: "Receiver",
   },
   admin: {
     icon: "shield-checkmark-outline",
-    color: "text-rose-700",
-    bg: "bg-rose-50",
-    border: "border-rose-200",
+    iconColor: "#BE123C",
+    iconBgClassName: "bg-rose-50",
+    label: "Management",
   },
 };
 
@@ -62,53 +66,111 @@ export function RoleSelectionScreen({
 
   const selectRole = (role: UserRole) => {
     setRole(role);
+
+    const parentNavigation = navigation.getParent();
+
+    if (parentNavigation) {
+      parentNavigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: "Main" }],
+        }),
+      );
+      return;
+    }
+
     navigation.dispatch(
-      CommonActions.reset({ index: 0, routes: [{ name: "Main" }] }),
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: "Main" }],
+      }),
     );
   };
 
   return (
     <Screen>
       <AppHeader
-        title="Choose your workspace"
-        subtitle="Preview KarwanHub as different user types."
+        title="Choose workspace"
+        subtitle="Preview BarRasan by user role."
+        divider={false}
+        showBackButton
+        onBack={() => navigation.goBack()}
       />
 
-      <View className="mb-4 flex-row items-center gap-3 rounded-2xl bg-slate-50 p-4">
-        <Ionicons name="eye-outline" size={18} color="#64748B" />
-        <AppText variant="caption" className="flex-1 text-slate-500">
-          This is a demo preview. In production, roles are assigned during
-          onboarding.
-        </AppText>
+      <View className="mt-2">
+        <Banner
+          variant="info"
+          text="Demo mode is enabled. In production, your workspace role will be assigned during onboarding and verified by the backend."
+        />
       </View>
 
-      <View className="gap-3">
-        {(Object.keys(roleLabels) as UserRole[]).map((role) => {
-          const config = roleConfig[role];
-          return (
-            <Pressable
-              key={role}
-              onPress={() => selectRole(role)}
-              className={`flex-row items-center gap-4 rounded-2xl border ${config.border} ${config.bg} p-4 active:opacity-80`}
+      <Card
+        variant="elevated"
+        className="mt-5"
+        header={
+          <View>
+            <Text variant="title" className="text-text">
+              Select how you want to explore
+            </Text>
+            <Text variant="caption" color="muted" className="mt-1 leading-5">
+              Each role shows different tools, shipments, actions, and daily
+              logistics workflows.
+            </Text>
+          </View>
+        }
+        contentClassName="px-0 py-0"
+        footer={
+          <View className="flex-row items-center">
+            <View
+              className="mr-2 h-8 w-8 items-center justify-center rounded-full"
+              style={{ backgroundColor: tokens.colors.primary.light }}
             >
-              <View className="h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
-                <Ionicons name={config.icon} size={24} color="#0F172A" />
-              </View>
-              <View className="flex-1">
-                <AppText variant="subtitle" className={config.color}>
-                  {roleLabels[role]}
-                </AppText>
-                <AppText variant="caption" className="mt-0.5 text-slate-500">
-                  {roleDescriptions[role]}
-                </AppText>
-              </View>
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-white/80">
-                <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
-              </View>
-            </Pressable>
+              <Ionicons
+                name="information-circle-outline"
+                size={17}
+                color={tokens.colors.primary.DEFAULT}
+              />
+            </View>
+
+            <Text variant="caption" color="muted" className="flex-1 leading-5">
+              You can switch roles later from settings in this demo app.
+            </Text>
+          </View>
+        }
+      >
+        {(Object.keys(roleLabels) as UserRole[]).map((role, index, roles) => {
+          const config = roleConfig[role];
+
+          return (
+            <ListItem
+              key={role}
+              title={roleLabels[role]}
+              subtitle={roleDescriptions[role]}
+              showDivider={index !== roles.length - 1}
+              onPress={() => selectRole(role)}
+              icon={
+                <Ionicons
+                  name={config.icon}
+                  size={22}
+                  color={config.iconColor}
+                />
+              }
+              iconContainerClassName={config.iconBgClassName}
+              right={
+                <View className="rounded-full bg-neutral-light px-3 py-1">
+                  <Text
+                    variant="caption"
+                    color="muted"
+                    className="font-semibold"
+                  >
+                    {config.label}
+                  </Text>
+                </View>
+              }
+            />
           );
         })}
-      </View>
+      </Card>
     </Screen>
   );
 }
